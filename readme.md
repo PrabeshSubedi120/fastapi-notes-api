@@ -1,155 +1,171 @@
-Notes API - FastAPI Project
-Project Overview
+### Notes API (FastAPI) ✨
 
-This is a REST API for a Notes application built with FastAPI.
-Users can register, log in, and manage their personal notes. Authentication is handled using JWT tokens.
+A simple REST API to manage personal notes using FastAPI. Users can register, log in, and create/view notes. Authentication is handled with JWT.
 
-Features
+---
 
-User registration (/register)
+### Table of Contents 📚
 
-User login with JWT token (/login)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Run the Server](#run-the-server)
+- [API Docs](#api-docs)
+- [Auth Flow](#auth-flow)
+- [Endpoints](#endpoints)
+- [Examples](#examples)
+- [Contributing](#contributing)
+- [License](#license)
 
-JWT authentication for secure endpoints
+---
 
-Create notes (/notes POST)
+### Features ✅
 
-View notes (/notes GET)
+- **User registration**: `POST /register`
+- **User login (JWT)**: `POST /login`
+- **JWT-protected routes**
+- **Create note**: `POST /notes`
+- **List notes**: `GET /notes`
+- **Password hashing** (bcrypt)
+- **Interactive API docs** (Swagger / ReDoc)
 
-Password hashing for security
+### Tech Stack 🧰
 
-Interactive API docs with Swagger UI
+- **Framework**: FastAPI
+- **Server**: Uvicorn
+- **Database**: SQLite by default (PostgreSQL compatible)
+- **ORM**: SQLAlchemy
+- **Auth**: JWT (`python-jose`)
+- **Password hashing**: `passlib[bcrypt]`
+- **Validation**: Pydantic
+- **Forms**: `python-multipart`
 
-Tech Stack
+### Project Structure 📁
 
-Backend: FastAPI
-
-Server: Uvicorn
-
-Database: SQLite (or PostgreSQL)
-
-ORM: SQLAlchemy
-
-Authentication: JWT (python-jose)
-
-Password Hashing: passlib[bcrypt]
-
-Data Validation: Pydantic
-
-Form handling: python-multipart
-
-Project Structure
+```
 notes_api/
 │── app/
-│ ├── main.py # Entry point
-│ ├── database.py # DB connection
-│ ├── models.py # SQLAlchemy models
-│ ├── schemas.py # Pydantic models
-│ ├── crud.py # DB logic
-│ ├── auth.py # JWT authentication
-│ ├── routes/
-│ │ ├── notes.py # Notes endpoints
-│ │ └── users.py # User endpoints
-│── alembic/ # DB migrations
+│   ├── main.py          # FastAPI app entry
+│   ├── database.py      # DB connection/session
+│   ├── models.py        # SQLAlchemy models
+│   ├── schemas.py       # Pydantic schemas
+│   ├── crud.py          # DB operations
+│   ├── auth.py          # JWT utilities
+│   └── routes/
+│       ├── notes.py     # Notes endpoints
+│       └── users.py     # User endpoints
+│── alembic/             # (optional) migrations
 │── requirements.txt
-│── .gitignore
+│── notes.db             # (created at runtime for SQLite)
+```
 
-Installation
+### Getting Started 🚀
 
-Clone the repository:
+#### Prerequisites 📦
 
+- Python 3.11+
+
+#### Installation 🛠️
+
+```bash
 git clone <your-repo-url>
 cd notes_api
 
-Create a virtual environment:
-
+# Create and activate virtual environment
 python -m venv env
 
-Activate the virtual environment:
-
-Windows:
-
+# Windows
 env\Scripts\activate
 
-Linux / Mac:
+# Linux / macOS
+# source env/bin/activate
 
-source env/bin/activate
-
-Install dependencies:
-
+# Install dependencies
 pip install -r requirements.txt
+```
 
-Running the Server
+#### Run the Server ▶️
+
+```bash
 uvicorn app.main:app --reload
+```
 
-Server will run at: http://127.0.0.1:8000
+Server runs at `http://127.0.0.1:8000`.
 
-API Documentation
+### API Docs 📖
 
-Swagger UI: http://127.0.0.1:8000/docs
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- ReDoc: `http://127.0.0.1:8000/redoc`
 
-ReDoc UI: http://127.0.0.1:8000/redoc
+### Auth Flow 🔐
 
-Usage
-Register a new user
+1. Register a user via `POST /register`.
+2. Log in via `POST /login` to receive a JWT access token.
+3. In Swagger UI, click "Authorize" and enter `Bearer <your_token>`.
+4. Access protected endpoints.
 
-Endpoint: POST /register
+### Endpoints 🔗
 
-Example body:
+- `POST /register` – Create a new user account.
+- `POST /login` – Obtain JWT access token.
+- `POST /notes` – Create a new note (auth required).
+- `GET /notes` – List notes for the current user (auth required).
 
-{
-"username": "user",
-"email": "user@example.com",
-"password": "12345"
-}
+### Examples 🧪
+
+Register
+
+```bash
+curl -X POST http://127.0.0.1:8000/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "user",
+    "email": "user@example.com",
+    "password": "12345"
+  }'
+```
 
 Login
 
-Endpoint: POST /login
+```bash
+curl -X POST http://127.0.0.1:8000/login \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=user&password=12345"
+```
 
-Example body:
+Create a Note
 
-username: user
-password: 12345
+```bash
+curl -X POST http://127.0.0.1:8000/notes \
+  -H "Authorization: Bearer <JWT_TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "My First Note",
+    "content": "This is my note content",
+    "tags": "personal"
+  }'
+```
 
-Response: JWT token for authorization.
+List Notes
 
-Authorize in Swagger
+```bash
+curl -X GET http://127.0.0.1:8000/notes \
+  -H "Authorization: Bearer <JWT_TOKEN>"
+```
 
-Click Authorize (top-right in Swagger UI)
+### Contributing 🤝
 
-Enter your username & password
+Contributions are welcome! Feel free to fork the repo and open a Pull Request.
 
-Close → now you can access protected endpoints
+Potential enhancements:
 
-Create a note
+- Add update/delete note endpoints
+- Search/filter notes
+- Frontend integration
 
-Endpoint: POST /notes
+### License 📄
 
-Example body:
-
-{
-"title": "My First Note",
-"content": "This is my note content",
-"tags": "personal"
-}
-
-View notes
-
-Endpoint: GET /notes
-
-Response: List of all notes for the logged-in user
-
-Contributing
-
-Feel free to fork, star, and submit pull requests.
-
-Add update/delete endpoints for notes
-
-Add search/filter functionality
-
-Integrate a frontend app
-
-License
-
-This project is licensed under MIT License.
+MIT License
